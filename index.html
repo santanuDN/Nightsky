@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For, Drishti 💌</title>
+<style>
+  :root{
+    --bg:#030313; --card:#0f1724; --accent:#7be3ff; --muted:#9aa4b2;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:#eaf6ff}
+  .card{width:100%;max-width:1000px;margin:18px auto;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 12px 40px rgba(2,6,23,0.6);min-height:640px;position:relative;overflow:hidden}
+  header{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+  .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#7be3ff33,#e08cff33);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);font-size:20px}
+  h1{margin:0;font-size:18px}
+  p.sub{color:var(--muted);margin:0}
+  /* Scenes */
+  .stage{position:relative;height:520px;border-radius:12px;background:transparent;display:flex;align-items:center;justify-content:center}
+  .scene{position:absolute;inset:0;padding:24px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+  .scene.active{display:flex}
+  .typewriter{font-size:20px;max-width:820px;line-height:1.4}
+  .btn{padding:10px 16px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#e08cff);border:none;color:#001;cursor:pointer;font-weight:700}
+  input[type="text"]{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;outline:none;width:260px;font-size:16px}
+  /* scratch */
+  .scratch-wrap{width:78%;max-width:700px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  #scratchContainer{position:relative;width:100%;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#0b2b3a;display:flex;align-items:center;justify-content:center}
+  canvas{display:block}
+  #imgCanvas, #overlayCanvas{position:absolute;left:0;top:0;width:100%;height:100%}
+  .small{color:var(--muted);font-size:13px}
+  /* star scene */
+  #starsCanvas{width:100%;height:100%;display:block;border-radius:12px;background: radial-gradient(ellipse at bottom, #041027 0%, #000 100%)}
+  .final-line{font-size:20px;margin-top:12px; text-shadow:0 0 12px rgba(123,227,255,0.18)}
+  /* pandora */
+  #pandoraBox{width:220px;height:160px;background:#5b2e26;border-radius:10px;position:relative;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center}
+  #pandoraLid{position:absolute;left:0;top:-30px;width:100%;height:70px;background:#7a4237;border-radius:8px;border-bottom-left-radius:0;border-bottom-right-radius:0;transform-origin:center bottom;transition:transform .6s ease}
+  #pandoraMsg{margin-top:18px;color:var(--muted);display:none;max-width:380px}
+  @media (max-width:640px){
+    .typewriter{font-size:18px}
+    input[type="text"]{width:84%}
+    #pandoraBox{width:160px;height:120px}
+  }
+</style>
+</head>
+<body>
+  <div class="card" role="main" aria-label="Secret journey for Drishti">
+    <header>
+      <div class="logo">★</div>
+      <div>
+        <h1>For, <span style="color:var(--accent)">Drishti</span></h1>
+        <p class="sub">An interactive secret journey — only for her.</p>
+      </div>
+    </header>
+
+    <div class="stage" id="stageRoot">
+      <!-- Scene 1: Intro typing -->
+      <div id="scene1" class="scene active" aria-hidden="false">
+        <div class="typewriter" id="typewriter" aria-live="polite"></div>
+        <button id="yesBtn" class="btn" style="display:none">Yes</button>
+      </div>
+
+      <!-- Scene 2: Memory -->
+      <div id="scene2" class="scene" aria-hidden="true">
+        <div style="max-width:760px;font-size:18px;line-height:1.4">
+          Remember the day of book fair, when I had to find you and I wasn’t able to but finally with some hints, I did manage to find you. 🙃
+        </div>
+        <button id="toRiddle" class="btn">Next</button>
+      </div>
+
+      <!-- Scene 3: Riddle -->
+      <div id="scene3" class="scene" aria-hidden="true">
+        <div style="max-width:760px;font-size:18px;line-height:1.4">
+          “I’m the eighth in line, yet I was once the sixth.<br>
+          I follow the heat of July and lead to September’s cool.<br>
+          What am I?”
+        </div>
+        <input id="riddleInput" type="text" placeholder="Type your answer..." aria-label="riddle answer">
+        <div id="riddleHint" class="small">Type your answer — correct answer will jump instantly.</div>
+      </div>
+
+      <!-- Scene 4: Scratch card -->
+      <div id="scene4" class="scene" aria-hidden="true">
+        <div class="scratch-wrap">
+          <div id="scratchContainer" aria-hidden="false">
+            <canvas id="imgCanvas"></canvas>
+            <canvas id="overlayCanvas"></canvas>
+          </div>
+          <div class="small">Scratch the grey layer to reveal the photo (photo1.jpg).</div>
+          <button id="afterScratchBtn" class="btn" style="display:none">Continue</button>
+        </div>
+      </div>
+
+      <!-- Scene 5: Stars forming name -->
+      <div id="scene5" class="scene" aria-hidden="true">
+        <canvas id="starsCanvas"></canvas>
+        <div class="final-line" id="finalLine" style="display:none">You are my brightest star, Drishti.</div>
+        <button id="giftBtn" class="btn" style="display:none">Click for your gift</button>
+      </div>
+
+      <!-- Scene 6: Pandora -->
+      <div id="scene6" class="scene" aria-hidden="true">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+          <div id="pandoraBox" title="Click me" role="button" aria-pressed="false">
+            <div id="pandoraLid"></div>
+            <div style="color:#fff;font-weight:700;z-index:2">Pandora</div>
+          </div>
+          <div id="pandoraMsg">Ahaaahaaa not too soon, you’ll get it but not todayyy!! Hehe</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/* --------- Helpers / scene switching --------- */
+function goToScene(n){
+  for(let i=1;i<=6;i++){
+    const s = document.getElementById('scene'+i);
+    if(!s) continue;
+    if(i===n){ s.classList.add('active'); s.setAttribute('aria-hidden','false'); }
+    else { s.classList.remove('active'); s.setAttribute('aria-hidden','true'); }
+  }
+}
+
+/* --------- Intro typing --------- */
+const introText = "Hi Drishti… ready for something special?";
+const typeElem = document.getElementById('typewriter');
+const yesBtn = document.getElementById('yesBtn');
+let ti = 0;
+function runType(){
+  if(ti < introText.length){
+    typeElem.textContent += introText[ti++];
+    setTimeout(runType, 60);
+  } else {
+    yesBtn.style.display='inline-block';
+  }
+}
+runType();
+yesBtn.addEventListener('click', ()=> goToScene(2));
+
+/* --------- Memory -> Riddle --------- */
+document.getElementById('toRiddle').addEventListener('click', ()=> goToScene(3));
+
+/* --------- Riddle logic: case-insensitive instant jump on 'august' --------- */
+const riddleInput = document.getElementById('riddleInput');
+riddleInput.addEventListener('input', (e)=>{
+  const raw = e.target.value || "";
+  const normalized = raw.toLowerCase().replace(/[^a-z]/g,''); // letters only
+  // Accept 'august', 'aug' or common typo 'agust'
+  if(normalized === 'august' || normalized === 'aug' || normalized === 'agust'){
+    goToScene(4);
+    // initialize scratch after scene shows
+    setTimeout(initScratchArea, 200);
+  }
+});
+
+/* --------- Scratch implementation (two stacked canvases) --------- */
+const scratchContainer = document.getElementById('scratchContainer');
+const imgCanvas = document.getElementById('imgCanvas');
+const overlayCanvas = document.getElementById('overlayCanvas');
+const imgCtx = imgCanvas.getContext('2d');
+const overlayCtx = overlayCanvas.getContext('2d');
+const afterScratchBtn = document.getElementById('afterScratchBtn');
+
+let scratchInitialized = false;
+let isDrawing = false;
+let lastPos = null;
+const threshold = 0.35; // 35%
+
+function deviceScale(){
+  return Math.max(1, window.devicePixelRatio || 1);
+}
+function setScratchCanvasSize(){
+  const rect = scratchContainer.getBoundingClientRect();
+  const scale = deviceScale();
+  const w = Math.max(300, Math.floor(rect.width * scale));
+  const h = Math.max(200, Math.floor(rect.height * scale));
+  imgCanvas.width = w; imgCanvas.height = h;
+  overlayCanvas.width = w; overlayCanvas.height = h;
+  imgCanvas.style.width = rect.width + 'px'; imgCanvas.style.height = rect.height + 'px';
+  overlayCanvas.style.width = rect.width + 'px'; overlayCanvas.style.height = rect.height + 'px';
+}
+
+function initScratchArea(){
+  if(scratchInitialized) return;
+  scratchInitialized = true;
+  setScratchCanvasSize();
+
+  // load image (must be in same folder)
+  const img = new Image();
+  img.src = 'photo1.jpg';
+  img.crossOrigin = 'anonymous';
+  img.onload = function(){
+    // draw cover-style (cover entire canvas)
+    const cw = imgCanvas.width, ch = imgCanvas.height;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const ir = iw/ih, cr = cw/ch;
+    let dw = cw, dh = ch, dx = 0, dy = 0;
+    if(ir > cr){
+      // image wider: fit height, crop sides
+      dh = ch;
+      dw = Math.round(dh * ir);
+      dx = Math.round((cw - dw)/2);
+    } else {
+      dw = cw;
+      dh = Math.round(dw / ir);
+      dy = Math.round((ch - dh)/2);
+    }
+    imgCtx.clearRect(0,0,cw,ch);
+    imgCtx.drawImage(img, dx, dy, dw, dh);
+    // overlay fill
+    overlayCtx.clearRect(0,0,cw,ch);
+    overlayCtx.fillStyle = '#9aa4b2';
+    overlayCtx.fillRect(0,0,cw,ch);
+    overlayCtx.fillStyle = '#444';
+    overlayCtx.font = `${Math.floor(ch*0.06)}px serif`;
+    overlayCtx.textAlign = 'center';
+    overlayCtx.textBaseline = 'middle';
+    overlayCtx.fillText('Scratch to reveal', cw/2, ch*0.12);
+  };
+  img.onerror = function(){
+    // fallback: show text and allow continue
+    overlayCtx.clearRect(0,0,overlayCanvas.width, overlayCanvas.height);
+    overlayCtx.fillStyle = '#9aa4b2';
+    overlayCtx.fillRect(0,0,overlayCanvas.width, overlayCanvas.height);
+    overlayCtx.fillStyle = '#111';
+    overlayCtx.font = `20px serif`;
+    overlayCtx.textAlign = 'center';
+    overlayCtx.textBaseline = 'middle';
+    overlayCtx.fillText('photo1.jpg not found', overlayCanvas.width/2, overlayCanvas.height/2);
+    afterScratchBtn.style.display = 'inline-block';
+  };
+
+  // pointer events
+  overlayCanvas.addEventListener('pointerdown', (ev)=>{
+    isDrawing = true;
+    overlayCanvas.setPointerCapture(ev.pointerId);
+    lastPos = pointerPos(ev);
+    drawDot(lastPos.x, lastPos.y);
+  });
+  overlayCanvas.addEventListener('pointermove', (ev)=>{
+    if(!isDrawing) return;
+    const p = pointerPos(ev);
+    drawLine(lastPos.x, lastPos.y, p.x, p.y);
+    lastPos = p;
+  });
+  overlayCanvas.addEventListener('pointerup', (ev)=>{
+    isDrawing = false;
+    lastPos = null;
+    checkCleared();
+  });
+  overlayCanvas.addEventListener('pointercancel', ()=>{ isDrawing=false; lastPos=null; });
+
+  window.addEventListener('resize', ()=>{
+    // re-init sizes (this clears progress but keeps things simpler)
+    scratchInitialized = false;
+    setTimeout(initScratchArea, 200);
+  });
+}
+
+function pointerPos(ev){
+  const rect = overlayCanvas.getBoundingClientRect();
+  const scale = overlayCanvas.width / rect.width;
+  const x = Math.round((ev.clientX - rect.left) * scale);
+  const y = Math.round((ev.clientY - rect.top) * scale);
+  return {x,y};
+}
+function drawDot(x,y){
+  overlayCtx.save();
+  overlayCtx.globalCompositeOperation = 'destination-out';
+  overlayCtx.beginPath();
+  overlayCtx.arc(x,y, Math.max(18, overlayCanvas.width*0.035), 0, Math.PI*2);
+  overlayCtx.fill();
+  overlayCtx.restore();
+}
+function drawLine(x1,y1,x2,y2){
+  overlayCtx.save();
+  overlayCtx.globalCompositeOperation = 'destination-out';
+  overlayCtx.lineWidth = Math.max(32, overlayCanvas.width*0.04);
+  overlayCtx.lineCap = 'round';
+  overlayCtx.beginPath();
+  overlayCtx.moveTo(x1,y1);
+  overlayCtx.lineTo(x2,y2);
+  overlayCtx.stroke();
+  overlayCtx.restore();
+}
+
+function checkCleared(){
+  try{
+    const imgData = overlayCtx.getImageData(0,0,overlayCanvas.width,overlayCanvas.height).data;
+    let total = imgData.length/4;
+    let cleared = 0;
+    const step = 6; // sample every 6th pixel to speed up
+    for(let i=3;i<imgData.length;i+=4*step){
+      if(imgData[i] === 0) cleared++;
+    }
+    const ratio = cleared / (total/step);
+    if(ratio >= threshold){
+      afterScratchBtn.style.display = 'inline-block';
+      overlayCtx.clearRect(0,0,overlayCanvas.width,overlayCanvas.height);
+    }
+  }catch(e){
+    // if cross-origin or other error, just reveal button
+    afterScratchBtn.style.display = 'inline-block';
+  }
+}
+
+afterScratchBtn.addEventListener('click', ()=>{
+  goToScene(5);
+  setTimeout(startStarAnimation, 150);
+});
+
+/* --------- Star animation to form DRISHTI --------- */
+const starsCanvas = document.getElementById('starsCanvas');
+const sctx = starsCanvas.getContext('2d');
+let particleList = [];
+let starStarted = false;
+
+function prepareStarCanvas(){
+  // size to stage element
+  const stage = document.querySelector('.stage');
+  const rect = stage.getBoundingClientRect();
+  const scale = deviceScale();
+  starsCanvas.width = Math.floor(rect.width * scale);
+  starsCanvas.height = Math.floor(rect.height * scale);
+  starsCanvas.style.width = `${rect.width}px`;
+  starsCanvas.style.height = `${rect.height}px`;
+}
+
+function makeParticlesFromText(text){
+  const off = document.createElement('canvas');
+  off.width = starsCanvas.width;
+  off.height = starsCanvas.height;
+  const oc = off.getContext('2d');
+  oc.clearRect(0,0,off.width,off.height);
+  const fontSize = Math.floor(off.height * 0.55);
+  oc.font = `bold ${fontSize}px serif`;
+  oc.textAlign = 'center';
+  oc.textBaseline = 'middle';
+  oc.fillStyle = 'white';
+  oc.fillText(text, off.width/2, off.height/2 - off.height*0.06);
+  const img = oc.getImageData(0,0,off.width,off.height).data;
+  const positions = [];
+  const step = Math.max(4, Math.floor(off.width/140));
+  for(let y=0;y<off.height;y+=step){
+    for(let x=0;x<off.width;x+=step){
+      const idx = (y*off.width + x)*4;
+      if(img[idx+3] > 128 && Math.random() < 0.20){
+        positions.push({x,y});
+      }
+    }
+  }
+  particleList = positions.map(p=>({
+    x: Math.random()*off.width,
+    y: Math.random()*off.height,
+    tx: p.x, ty: p.y,
+    vx:0, vy:0, alpha:0
+  }));
+}
+
+function startStarAnimation(){
+  if(starStarted) return;
+  starStarted = true;
+  prepareStarCanvas();
+  makeParticlesFromText('DRISHTI');
+  animateStars();
+  setTimeout(()=> document.getElementById('finalLine').style.display='block', 2200);
+  setTimeout(()=> document.getElementById('giftBtn').style.display='inline-block', 2900);
+}
+
+function animateStars(){
+  if(!starStarted) return;
+  sctx.clearRect(0,0,starsCanvas.width,starsCanvas.height);
+  sctx.fillStyle = 'white';
+  for(let i=0;i<particleList.length;i++){
+    const p = particleList[i];
+    p.vx += (p.tx - p.x) * 0.02 + (Math.random()-0.5)*0.4;
+    p.vy += (p.ty - p.y) * 0.02 + (Math.random()-0.5)*0.4;
+    p.vx *= 0.92; p.vy *= 0.92;
+    p.x += p.vx; p.y += p.vy;
+    p.alpha = Math.min(1, (p.alpha||0) + 0.02);
+    sctx.globalAlpha = p.alpha;
+    sctx.beginPath();
+    sctx.arc(p.x, p.y, 1.6, 0, Math.PI*2);
+    sctx.fill();
+  }
+  sctx.globalAlpha = 1;
+  requestAnimationFrame(animateStars);
+}
+
+/* gift button -> pandora scene */
+document.getElementById('giftBtn').addEventListener('click', ()=> goToScene(6));
+
+/* Pandora box open */
+const pandoraBox = document.getElementById('pandoraBox');
+const pandoraLid = document.getElementById('pandoraLid');
+const pandoraMsg = document.getElementById('pandoraMsg');
+let opened = false;
+pandoraBox.addEventListener('click', ()=>{
+  if(opened) return;
+  opened = true;
+  pandoraLid.style.transform = 'rotateX(70deg) translateY(-6px)';
+  pandoraMsg.style.display = 'block';
+  pandoraBox.setAttribute('aria-pressed','true');
+});
+
+/* Observe scene activations to init things */
+const observer = new MutationObserver((mutList)=>{
+  for(const m of mutList){
+    if(m.attributeName === 'class'){
+      const el = m.target;
+      if(el.id === 'scene4' && el.classList.contains('active')) setTimeout(initScratchArea, 120);
+      if(el.id === 'scene5' && el.classList.contains('active')) setTimeout(startStarAnimation, 120);
+    }
+  }
+});
+document.querySelectorAll('.scene').forEach(s=>observer.observe(s, {attributes:true}));
+
+/* handle resize: redraw overlay / canvases if needed */
+window.addEventListener('resize', ()=>{
+  // small approach: if scratch was initialized, re-init (progress lost but more robust)
+  scratchInitialized = false;
+  if(document.getElementById('scene4').classList.contains('active')) setTimeout(initScratchArea, 200);
+  // rebuild stars if active
+  if(document.getElementById('scene5').classList.contains('active')){
+    starStarted = false;
+    setTimeout(()=>{ startStarAnimation(); }, 200);
+  }
+});
+</script>
+</body>
+</html>
